@@ -2,7 +2,7 @@
 
 > Analyze any IP, domain, URL, or file hash against 5 threat intelligence databases. AI synthesizes all results into a single actionable verdict in under 5 seconds.
 
-![Stack](https://img.shields.io/badge/Stack-React%20%2B%20Node.js%20%2B%20Llama%203.3-3151e0)
+![Stack](https://img.shields.io/badge/Stack-React%20%2B%20Node.js%20%2B%20Groq%20GPT--OSS-3151e0)
 ![OWASP](https://img.shields.io/badge/Security-OWASP%20Top%2010%20Tested-dc2626)
 ![MITRE](https://img.shields.io/badge/Framework-MITRE%20ATT%26CK-3a63ff)
 ![Free](https://img.shields.io/badge/Cost-100%25%20Free-3151e0)
@@ -39,7 +39,7 @@ ThreatLens does the same thing for free.
 | ------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | Frontend     | React + Vite                                               | Fast SPA with a Cyber Navy & Cobalt dashboard aesthetic, light/dark theme support |
 | Backend      | Node.js + Express                                          | Lightweight REST API with parallel API orchestration                              |
-| AI Engine    | Llama 3.3 70B via Groq                                     | Free tier, JSON mode, excellent reasoning for threat synthesis                    |
+| AI Engine    | Groq Chat Completions API (`openai/gpt-oss-120b` by default) | Configurable through `GROQ_MODEL`; usage limits depend on the Groq account and model |
 | Threat Intel | AbuseIPDB + VirusTotal + AlienVault OTX + URLhaus + IPInfo | 5 complementary free sources covering all IOC types                               |
 | Security     | Helmet + express-rate-limit                                | OWASP-aligned headers and quota protection                                        |
 | Deployment   | Vercel (frontend) + Render (backend)                       | Free CI/CD pipeline                                                               |
@@ -53,6 +53,12 @@ ThreatLens uses a **Cyber Navy & Cobalt** visual identity — deep navy-black ba
 A theme toggle in the header switches between dark mode (default) and a clean light mode, with the choice persisted in `localStorage`.
 
 ---
+
+
+
+### Groq model configuration
+
+The backend uses `GROQ_KEY` for its Groq credential and `GROQ_MODEL` for the model ID. When `GROQ_MODEL` is unset, it defaults to `openai/gpt-oss-120b`. Keep both values on the backend host; never expose the Groq key through a `VITE_*` frontend variable. Groq shut down `llama-3.3-70b-versatile` on August 16, 2026; the current configuration uses the documented successor model. See [Groq model deprecations](https://console.groq.com/docs/deprecations).
 
 ## IOC Types Supported
 
@@ -160,7 +166,7 @@ Promise.all — parallel queries:
   └── IPInfo API
       │
       ▼
-Groq AI (Llama 3.3 70B)
+Groq AI (GPT-OSS 120B)
   → Synthesize conflicts
   → Assign threat score
   → Map to MITRE ATT&CK
@@ -220,7 +226,7 @@ A client-side API key looks like authentication but isn't — any value sent fro
 1. Push to GitHub
 2. render.com → New Web Service → Connect repo
 3. Root: `backend` | Start: `node index.js`
-4. Add environment variables: `ABUSEIPDB_KEY`, `OTX_KEY`, `VT_KEY`, `IPINFO_KEY`, `GROQ_KEY`, `NODE_ENV=production`, `FRONTEND_URL=<vercel url>`
+4. Add environment variables: `ABUSEIPDB_KEY`, `OTX_KEY`, `VT_KEY`, `IPINFO_KEY`, `GROQ_KEY` and optional `GROQ_MODEL`, `NODE_ENV=production`, `FRONTEND_URL=<vercel url>`
 
 ### Frontend — Vercel
 
