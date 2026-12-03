@@ -111,7 +111,7 @@ threatlens/
 | AlienVault OTX | otx.alienvault.com                 | Unlimited        |
 | VirusTotal     | virustotal.com → Profile → API key | 500 lookups/day  |
 | IPInfo         | ipinfo.io → Get API Token          | 50,000/month     |
-| Groq           | console.groq.com                   | 14,400/day       |
+| Groq           | console.groq.com                   | Account/model-specific limits |
 | URLhaus        | No key needed                      | Unlimited        |
 
 ### Step 2 — Run the backend
@@ -246,5 +246,5 @@ A client-side API key looks like authentication but isn't — any value sent fro
 
 ---
 
-_Llama 3.3 70B inference by Groq · MITRE ATT&CK® is a registered trademark of The MITRE Corporation_
+_Groq-hosted GPT-OSS inference · MITRE ATT&CK® is a registered trademark of The MITRE Corporation_
 _Sources: AbuseIPDB · VirusTotal · AlienVault OTX · URLhaus · IPInfo_
