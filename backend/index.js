@@ -281,6 +281,7 @@ async function queryAllSources(ioc, type) {
 // ─── Groq AI Synthesis ────────────────────────────────────────────────────────
 
 const groq = new Groq({ apiKey: process.env.GROQ_KEY });
+const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
 
 async function synthesizeWithAI(ioc, type, sourceResults) {
   const availableSources = sourceResults.filter(s => s.available);
@@ -316,13 +317,18 @@ Return ONLY a valid JSON object with exactly this structure:
 Scoring guide: 0-20 Clean, 21-40 Low risk, 41-60 Suspicious, 61-80 Malicious, 81-100 Critical`;
 
   const completion = await groq.chat.completions.create({
-    model: 'llama-3.3-70b-versatile',
-    temperature: 0.1,
-    max_tokens: 1500,
+    model: GROQ_MODEL,
+    reasoning_effort: 'low',
+    include_reasoning: false,
+    max_completion_tokens: 4096,
     response_format: { type: 'json_object' },
     messages: [
-      { role: 'system', content: 'You are a senior threat intelligence analyst. You synthesize data from multiple threat intelligence sources into clear, actionable security assessments. You always return valid JSON only.' },
-      { role: 'user', content: prompt }
+      {
+        role: 'user',
+        content: `You are a senior threat intelligence analyst. Synthesize threat intelligence source data into a clear, actionable security assessment. Always return valid JSON only.
+
+${prompt}`
+      }
     ]
   });
 
@@ -357,10 +363,17 @@ app.get('/health', (req, res) => {
 });
 
 app.get('/test-api', async (req, res) => {
+  if (!process.env.GROQ_KEY) {
+    return res.status(503).json({ success: false, code: 'NO_GROQ_KEY', error: 'GROQ_KEY is not configured.' });
+  }
+
   try {
     const completion = await groq.chat.completions.create({
-      model: 'llama-3.3-70b-versatile', max_tokens: 50,
-      messages: [{ role: 'user', content: 'Reply with only: {"status":"ok"}' }],
+      model: GROQ_MODEL,
+      max_completion_tokens: 256,
+      reasoning_effort: 'low',
+      include_reasoning: false,
+      messages: [{ role: 'user', content: 'Return only this JSON object: {"status":"ok"}' }],
       response_format: { type: 'json_object' }
     });
     res.json({ success: true, groq: JSON.parse(completion.choices[0].message.content) });
@@ -462,7 +475,7 @@ app.listen(PORT, () => {
 
   console.log(`
   ThreatLens API — running on port ${PORT}
-  AI Engine: Llama 3.3 70B via Groq
+  AI Engine: Groq model ${GROQ_MODEL}
   Allowed origins: ${ALLOWED_ORIGINS.join(', ')}
 
   API Keys:
